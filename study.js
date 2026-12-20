@@ -44,7 +44,8 @@
     "school": "<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /> <path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />",
     "camera": "<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\" /> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />",
     "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\" /> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\" /> <path d=\"M8 11v-4a4 4 0 1 1 8 0v4\" />",
-    "share": "<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M8.7 10.7l6.6 -3.4\" /> <path d=\"M8.7 13.3l6.6 3.4\" />"
+    "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /> <path d=\"M7 11l5 5l5 -5\" /> <path d=\"M12 4l0 12\" />",
+    "share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M8.7 10.7l6.6 -3.4\" /> <path d=\"M8.7 13.3l6.6 3.4\" />"
   };
 
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
@@ -534,9 +535,9 @@
           <div class="st-row st-between">
             <span class="st-lbl">LIBRARY TODAY</span>${done ? `<span class="st-sub">${done}</span>` : ''}
           </div>
-          <div class="st-row st-gap">
+          <div class="st-row st-between">
             <div class="st-seg">${Object.keys(PLACES).map(p => `<button onclick="studySetPlace('${p}')" class="${p === studyPlace ? 'on' : ''}">${PLACES[p]}</button>`).join('')}</div>
-            <button onclick="studyCheckIn()" class="st-btn st-btn-pri st-grow" ${photoBusy ? 'disabled' : ''}>${icon('camera', 'st-ic')}${photoBusy ? 'Saving' : 'Check in'}</button>
+            <button onclick="studyCheckIn()" class="st-btn st-btn-pri" ${photoBusy ? 'disabled' : ''}>${icon('camera', 'st-ic')}${photoBusy ? 'Saving' : 'Check in'}</button>
           </div>
         </div>`;
     }
@@ -626,7 +627,7 @@
       <div class="st-row st-between">${pick}<span class="st-sub">${sessions.length} sessions</span></div>
       ${compare}
       <div class="st-album">${sessions.slice().reverse().map(s => `<button onclick="studyOpenSession('${s.id}')" class="st-album-cell"><img data-photo="p_${s.id}_s" alt=""></button>`).join('') || '<div class="st-sub st-empty">No sessions yet.</div>'}</div>
-      ${sessions.length ? `<button onclick="studyExport('semester')" class="st-btn st-wide">${pending && pending.kind === 'semester' ? 'Save zip' : 'Export ' + (sem ? semName(sem) : 'all')}</button>` : ''}`;
+      ${sessions.length ? `<div><button onclick="studyExport('semester')" class="st-btn st-btn-pri">${icon('download', 'st-ic')}${pending && pending.kind === 'semester' ? 'Save zip' : 'Export ' + (sem ? semName(sem) : 'all')}</button></div>` : ''}`;
     fillPhotos(el);
   }
 
@@ -778,7 +779,7 @@
         <label>to<input type="date" id="sem-be"></label>
         <div id="sem-err" class="st-err"></div>
         <div class="st-row st-gap"><button type="button" onclick="studyToggleSemForm()" class="st-btn">Cancel</button><button type="submit" class="st-btn st-btn-pri st-grow">Add</button></div>
-      </form>` : `<button onclick="studyToggleSemForm()" class="st-btn st-wide">+ Semester</button>`;
+      </form>` : `<div><button onclick="studyToggleSemForm()" class="st-btn st-btn-ghost">+ Semester</button></div>`;
 
     let lastExport = null;
     try { lastExport = localStorage.getItem(LAST_EXPORT_KEY); } catch (e) {}
@@ -794,7 +795,7 @@
       <div class="st-card">
         <div class="st-row st-between"><span class="st-lbl">BACKUP</span><span class="st-sub ${stale ? 'st-c-amber' : ''}">${age}</span></div>
         <div id="backup-info" class="st-sub">${backupInfoText()}</div>
-        <button onclick="studyExport('backup')" class="st-btn st-btn-pri st-wide" ${building ? 'disabled' : ''}>${building === 'backup' ? 'Building' : pending && pending.kind === 'backup' ? 'Save zip' : 'Back up'}</button>
+        <div><button onclick="studyExport('backup')" class="st-btn st-btn-pri" ${building ? 'disabled' : ''}>${icon('download', 'st-ic')}${building === 'backup' ? 'Building' : pending && pending.kind === 'backup' ? 'Save zip' : 'Back up'}</button></div>
       </div>`;
     refreshBackupInfo();
   }
@@ -1186,10 +1187,12 @@
     ".st-seg button{padding:.25rem .625rem;border-radius:.2rem;color:#9aa5ae;touch-action:manipulation}",
     ".st-seg button.on{background:#22282d;color:#eaeef0}",
     ".st-seg-top{margin-bottom:.25rem}",
-    ".st-btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;padding:.4rem .75rem;border-radius:.25rem;border:1px solid #22282d;background:#16191e;color:#bcc4ca;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;touch-action:manipulation;transition:transform .15s}",
+    ".st-btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;height:1.75rem;padding:0 .75rem;white-space:nowrap;border-radius:.25rem;border:1px solid #22282d;background:#16191e;color:#bcc4ca;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;touch-action:manipulation;transition:transform .15s,border-color .15s,color .15s}",
     ".st-btn:active{transform:scale(.97)}",
     ".st-btn:disabled{opacity:.5}",
-    ".st-btn-pri{background:#eaeef0;border-color:#eaeef0;color:#0d1013;font-weight:500}",
+    ".st-btn-pri{border-color:#323a41;color:#d8dde1;font-weight:500}",
+    ".st-btn-pri:hover{border-color:#55606a;color:#eaeef0}",
+    ".st-btn-ghost{background:transparent;border-style:dashed;border-color:#323a41;color:#9aa5ae}",
     ".st-wide{width:100%}",
     ".st-ic{width:.9rem;height:.9rem}",
     ".st-ic-sm{width:.75rem;height:.75rem}",
@@ -1226,10 +1229,12 @@
     ".st-forged-row{padding:.75rem}",
     ".st-semrow{display:flex;align-items:center;gap:.625rem;padding:.25rem 0}",
     ".st-x{color:#55606a;font-size:14px;line-height:1;padding:0 .25rem}",
-    ".st-form{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}",
-    ".st-form label{display:flex;flex-direction:column;gap:.2rem;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;color:#75808a}",
-    ".st-form input{background:#16191e;border:1px solid #22282d;border-radius:.25rem;padding:.3rem .4rem;color:#d8dde1;font-size:12px;color-scheme:dark}",
+    ".st-form{display:grid;grid-template-columns:1fr 1fr;gap:.625rem .5rem}",
+    ".st-form label{display:flex;flex-direction:column;gap:.25rem;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;color:#75808a}",
+    ".st-form input{display:block;width:100%;min-width:0;height:2rem;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:#16191e;border:1px solid #22282d;border-radius:.25rem;padding:0 .5rem;color:#d8dde1;font-size:12px;line-height:2rem;text-align:left;color-scheme:dark}",
+    ".st-form input::-webkit-date-and-time-value{text-align:left}",
     ".st-form>.st-row,.st-form>.st-err{grid-column:1/-1}",
+    ".st-form>.st-row{margin-top:.25rem;padding-top:.625rem;border-top:1px solid #16191e}",
     ".st-err{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;color:#e5a548;min-height:0}",
     ".st-err:empty{display:none}",
     ".st-tile{width:2.5rem;height:2.5rem;border-radius:.6rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0;background:#0d1013;border:1px solid #22282d;color:#9aa5ae}",
